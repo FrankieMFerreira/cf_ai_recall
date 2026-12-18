@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-ai-recall",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // Static chat UI (public/) served by Workers Static Assets. Requests that do not
+  // match a file, such as /api/*, fall through to the Worker.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+
+  // Workers AI: Llama 3.3 for chat, memory extraction and summaries; Whisper for voice input.
+  // Inference always runs on Cloudflare's network, even under `wrangler dev`.
+  "ai": { "binding": "AI", "remote": true },
+
+  // One SQLite-backed Durable Object per chat session: message history, memories,
+  // the rolling summary and the WebSocket connections of every open tab.
+  "durable_objects": {
+    "bindings": [{ "name": "CHAT_SESSION", "class_name": "ChatSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatSession"] }],
+
+  // Durable, retried background job that turns new messages into long-term memories
+  // and compresses old history into a summary.
+  "workflows": [
+    { "name": "cf-ai-recall-memory", "binding": "MEMORY_WORKFLOW", "class_name": "MemoryWorkflow" }
+  ]
+}
