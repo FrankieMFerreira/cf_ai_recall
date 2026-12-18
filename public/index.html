@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Recall: an assistant that remembers</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f38020'/%3E%3Ccircle cx='16' cy='16' r='6' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <main class="chat">
+        <header class="topbar">
+          <div class="brand">
+            <span class="logo" aria-hidden="true"></span>
+            <div>
+              <h1>Recall</h1>
+              <p class="tagline">Llama 3.3 on Cloudflare, with a memory you can see</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <span id="connection" class="conn" data-state="connecting" role="status">
+              <span class="dot" aria-hidden="true"></span><span id="connection-label">Connecting…</span>
+            </span>
+            <button id="memory-toggle" class="memory-toggle" type="button" aria-controls="memory-panel" aria-expanded="false">
+              Memory <span id="memory-count" class="badge">0</span>
+            </button>
+          </div>
+        </header>
+
+        <section id="messages" class="messages" aria-live="polite" aria-label="Conversation">
+          <div id="empty" class="empty">
+            <h2>Tell me about yourself, then come back later.</h2>
+            <p>
+              After every reply, a background job picks out lasting facts about you and saves them to the memory panel.
+              You can see and delete every one of them.
+            </p>
+            <div class="suggestions">
+              <button class="chip" type="button" data-prompt="Hi! I'm Sam. I live in Lisbon, I'm vegetarian, and I'm training for a half marathon in March.">
+                Introduce yourself
+              </button>
+              <button class="chip" type="button" data-prompt="Plan three dinners for this week that suit me.">
+                Ask for something personal
+              </button>
+              <button class="chip" type="button" data-prompt="What do you remember about me?">What do you remember?</button>
+            </div>
+          </div>
+        </section>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <div class="composer-box">
+            <label for="input" class="visually-hidden">Message</label>
+            <textarea id="input" rows="1" maxlength="4000" placeholder="Message Recall…"></textarea>
+            <button id="mic" class="icon-btn mic" type="button" aria-label="Record a voice message" aria-pressed="false" title="Record a voice message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z" /><path d="M19 11a7 7 0 0 1-14 0M12 18v3" /></svg>
+            </button>
+            <button id="send" class="send-btn" type="submit" aria-label="Send" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+            </button>
+          </div>
+          <p id="hint" class="hint">Enter to send · Shift+Enter for a new line · or use the mic</p>
+        </form>
+      </main>
+
+      <aside id="memory-panel" class="memory" aria-label="Long-term memory">
+        <header class="memory-head">
+          <h2>Memory</h2>
+          <span id="memory-status" class="status" data-status="idle"><span class="dot" aria-hidden="true"></span><span id="memory-status-label">Up to date</span></span>
+        </header>
+        <p class="memory-intro">
+          A Cloudflare Workflow reads each new exchange and updates this list. Recall brings these facts, plus a summary of
+          older messages, into every later reply.
+        </p>
+        <ul id="memory-list" class="memory-list"></ul>
+        <p id="memory-empty" class="memory-empty">Nothing yet. Share something about yourself and watch it appear here.</p>
+        <details id="summary-box" class="summary" hidden>
+          <summary>Summary of earlier messages</summary>
+          <p id="summary-text"></p>
+        </details>
+        <footer class="memory-foot">
+          <button id="reset" class="danger-btn" type="button">Forget everything</button>
+        </footer>
+      </aside>
+      <div id="scrim" class="scrim" hidden></div>
+    </div>
+
+    <div id="toast" class="toast" role="alert" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
